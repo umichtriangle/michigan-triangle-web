@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
-    href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,600;1,700&family=Inter:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700&family=Cardo:ital,wght@0,400;0,700;1,400&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700&family=Inter:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700&family=Cardo:ital,wght@0,400;0,700;1,400&display=swap"
     rel="stylesheet">
 
   <!-- Vendor CSS Files -->
@@ -29,8 +29,6 @@
 
   <!-- Template Main CSS File -->
   <link href="assets/css/main.css" rel="stylesheet">
-
-  <script src="members.js" defer></script>
 </head>
 
 <body>
@@ -206,7 +204,6 @@
           <div class="col-lg-5 content">
 
             <h2><b>Chairholders & Active Members</b></h2>
-
             <p class="py-3" id="chairholder_and_members"></p>
 
           </div>
@@ -215,24 +212,6 @@
     </section>
 
   </main>
-
-  <!-- Aidan Nuttle Easter Egg -->
-  <img
-    id="nuttleEgg"
-    src="assets/img/easteregg/nuttle.png"
-    alt="Nuttle"
-    onclick="this.style.display='none'"
-    style="
-      display:none;
-      position:fixed;
-      top:50%;
-      left:50%;
-      transform:translate(-50%, -50%);
-      max-width:80vw;
-      max-height:80vh;
-      z-index:99999;
-      cursor:pointer;
-    ">
 
   <!-- ======= Footer ======= -->
   <footer id="footer" class="footer">
@@ -263,6 +242,212 @@
 
   <!-- Template Main JS File -->
   <script src="assets/js/main.js"></script>
+
+  <!-- Members and easter eggs live here to avoid caching an old members.js -->
+  <script>
+    (() => {
+      const positions = {
+        "Executive Operations": ["Alumni Relations - Abelard Sales"],
+        "Financial Operations": [
+          "Accountant - Sam Rosenberg",
+          "Grant Writing - Aiden Becker",
+          "Fundraising - Theodore Mayoette"
+        ],
+        "External Affairs": [
+          "Greek Relations - Mark Rees",
+          "Social Chair - Connor Madriago",
+          "Risk Manager - Thomas Ignaczak"
+        ],
+        "Membership Development": [
+          "Brotherhood Advisors - Nick Frisch",
+          "Academic Chair - Richard Carlos",
+          "Professional Development - Theodore Mayoette",
+          "Service and Philanthropy - Cooper Curtis",
+          "Signature Events - Brent Armstrong"
+        ],
+        "Internal Operations": [
+          "House Manager - Brent Armstrong",
+          "Tech Consultant - Vivan Nyati",
+          "House Improvements - Aidan Nuttle"
+        ],
+        "Public Relations": [
+          "Marketing - Kevin Cetina",
+          "Recruitment - Mark Rees, Connor Madriago, Aidan Nuttle, and Theodore Mayoette",
+          "Apparel - Eric Lingg",
+          "Webmaster - Vivan Nyati"
+        ],
+        "Brotherhood": [
+          "Pledge Education - Andre Couto and Nick Frisch",
+          "Historian - Abelard Sales",
+          "Brotherhood Chair - Aidan Nuttle and Andres Link",
+          "Health and Wellness - Cooper Curtis"
+        ],
+        "Judicial Board": [
+          "Senior Justices - Andre Couto, Sang Kim, and Eli Grimsley",
+          "Junior Justices - Richard Carlos and Sam Martin"
+        ]
+      };
+
+      const generalMembers = [
+        "Arya Kakarlapudi", "Elijah Pineda-Rodriguez", "Emory Townley",
+        "Arnav Sadasivan", "Bob Wei", "Ishan Sinha", "Kevin Yuan",
+        "Lucas Desousa", "Will Eubank", "Adam Abulaban", "Bao Duong",
+        "Brandon Truong", "Calvin Cater", "Elan Ronen", "Ethan King",
+        "Jack Galasso", "Philippe Bertrand", "Saksham Singh", "Will Scott",
+        "Ayush Lingam", "Connor Shifflett", "Gabriel Guitar",
+        "Gavin Haroche", "Griffin Moore"
+      ];
+
+      const imagePaths = {
+        "Sam Rosenberg": [
+          "assets/img/easteregg/riley1.jpeg",
+          "assets/img/easteregg/riley2.jpeg",
+          "assets/img/easteregg/riley3.jpeg"
+        ],
+        "Sang Kim": ["assets/img/easteregg/sang_unc.png"],
+        "Andres Link": ["assets/img/easteregg/big_link.png"],
+        "Aidan Nuttle": [
+          "assets/img/easteregg/nuttle2.png",
+          "assets/img/easteregg/nuttle.png"
+        ]
+      };
+
+      Object.values(imagePaths).flat().forEach(src => {
+        const preloaded = new Image();
+        preloaded.src = src;
+      });
+
+      function openEasterEgg(name) {
+        if (document.getElementById("member-easteregg-overlay")) return;
+
+        const paths = imagePaths[name];
+        let index = 0;
+        let intervalId;
+        let timeoutId;
+
+        const overlay = document.createElement("div");
+        overlay.id = "member-easteregg-overlay";
+        overlay.setAttribute("role", "dialog");
+        overlay.setAttribute("aria-label", name + " easter egg");
+        overlay.style.cssText = `
+          position:fixed; inset:0; z-index:2147483647;
+          background:rgba(0,0,0,.96);
+          display:flex; align-items:center; justify-content:center;
+          overflow:hidden;
+        `;
+
+        const picture = document.createElement("img");
+        picture.src = paths[0];
+        picture.alt = name + " easter egg";
+        picture.style.cssText = `
+          display:block; width:auto; height:auto;
+          max-width:90vw; max-height:85vh; max-height:85dvh;
+          object-fit:contain; user-select:none;
+          cursor:${name === "Aidan Nuttle" ? "pointer" : "default"};
+        `;
+
+        // If a filename/path is wrong, show a useful message instead of a blank screen.
+        picture.onerror = () => {
+          picture.alt = "Image could not load: " + paths[index];
+        };
+
+        function close() {
+          clearInterval(intervalId);
+          clearTimeout(timeoutId);
+          document.removeEventListener("keydown", onKeyDown);
+          overlay.remove();
+        }
+
+        function onKeyDown(event) {
+          if (event.key === "Escape") close();
+        }
+
+        const closeButton = document.createElement("button");
+        closeButton.type = "button";
+        closeButton.textContent = "×";
+        closeButton.setAttribute("aria-label", "Close image");
+        closeButton.style.cssText = `
+          position:absolute; top:12px; right:18px; z-index:1;
+          padding:8px; background:transparent; border:0;
+          color:white; font-size:42px; line-height:1; cursor:pointer;
+        `;
+        closeButton.addEventListener("click", close);
+        overlay.addEventListener("click", event => {
+          if (event.target === overlay) close();
+        });
+        document.addEventListener("keydown", onKeyDown);
+
+        // Aidan: first nuttle2.png, then nuttle.png, alternating every image click.
+        if (name === "Aidan Nuttle") {
+          picture.addEventListener("click", () => {
+            index = (index + 1) % paths.length;
+            picture.src = paths[index];
+          });
+        }
+
+        overlay.append(picture, closeButton);
+        document.body.appendChild(overlay);
+
+        // Sam: automatically rotate the three Riley images for 3.5 seconds.
+        if (name === "Sam Rosenberg") {
+          intervalId = setInterval(() => {
+            index = (index + 1) % paths.length;
+            picture.src = paths[index];
+          }, 500);
+          timeoutId = setTimeout(close, 3500);
+        }
+      }
+
+      function addPosition(text, container) {
+        const row = document.createElement("span");
+        const pieces = text.split(/(Sam Rosenberg|Sang Kim|Andres Link|Aidan Nuttle)/g);
+
+        pieces.forEach(piece => {
+          if (Object.prototype.hasOwnProperty.call(imagePaths, piece)) {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.textContent = piece;
+            button.style.cssText = `
+              background:transparent; border:0; padding:0; margin:0;
+              color:inherit; font:inherit; line-height:inherit;
+              text-align:inherit; cursor:pointer;
+            `;
+            button.addEventListener("click", () => openEasterEgg(piece));
+            row.appendChild(button);
+          } else {
+            row.appendChild(document.createTextNode(piece));
+          }
+        });
+
+        container.append(row, document.createElement("br"));
+      }
+
+      const container = document.getElementById("chairholder_and_members");
+      if (!container) return;
+      container.replaceChildren();
+
+      for (const [sectionName, rows] of Object.entries(positions)) {
+        const heading = document.createElement("u");
+        const bold = document.createElement("b");
+        bold.textContent = sectionName;
+        heading.appendChild(bold);
+        container.append(heading, document.createElement("br"));
+
+        rows.forEach(text => addPosition(text, container));
+        container.appendChild(document.createElement("br"));
+      }
+
+      const heading = document.createElement("u");
+      const bold = document.createElement("b");
+      bold.textContent = "General Fraternity Members";
+      heading.appendChild(bold);
+      container.append(heading, document.createElement("br"));
+
+      const memberList = document.createElement("span");
+      memberList.textContent = generalMembers.join(", ");
+      container.appendChild(memberList);
+    })();
+  </script>
 
 </body>
 
