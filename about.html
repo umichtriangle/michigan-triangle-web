@@ -306,6 +306,18 @@
         ],
         "Sang Kim": ["assets/img/easteregg/sang_unc.png"],
         "Mark Rees": ["assets/img/easteregg/willage.png"],
+        "Theodore Mayoette": ["assets/img/easteregg/thanku.jpeg"],
+        "Connor Madriago": ["assets/img/easteregg/annie_was_here.jpeg"],
+        "Ayush Lingam": ["assets/img/easteregg/ayush.jpeg"],
+        "Kevin Cetina": ["assets/img/easteregg/goku.jpeg"],
+        "Abelard Sales": ["assets/img/easteregg/thebigsales.jpeg"],
+        "Gavin Hodapp": ["assets/img/easteregg/muslimbrotherhood.jpeg"],
+        "Cooper Curtis": ["assets/img/easteregg/ilovesobering.jpeg"],
+        "Jack Galasso": ["assets/img/easteregg/happyJack.jpg"],
+        "Nick Frisch": ["assets/img/easteregg/maiden.jpeg"],
+        "Richard Carlos": ["assets/img/easteregg/green.jpeg"],
+        "Brent Armstrong": ["assets/img/easteregg/sleeping_beauty.jpeg"],
+        "Gavin Haroche": ["assets/img/easteregg/okay_spiderman.jpeg"],
         "Andres Link": ["assets/img/easteregg/big_link.png"],
         "Aidan Nuttle": [
           "assets/img/easteregg/nuttle2.png",
@@ -399,9 +411,11 @@
         }
       }
 
-      function addPosition(text, container) {
-        const row = document.createElement("span");
-        const pieces = text.split(/(Sam Rosenberg|Sang Kim|Andres Link|Aidan Nuttle|Mark Rees)/g);
+      const escapedNames = Object.keys(imagePaths).map(name => name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+      const easterEggNames = new RegExp("(" + escapedNames.join("|") + ")", "g");
+
+      function appendMemberText(text, container) {
+        const pieces = text.split(easterEggNames);
 
         pieces.forEach(piece => {
           if (Object.prototype.hasOwnProperty.call(imagePaths, piece)) {
@@ -413,15 +427,40 @@
               color:inherit; font:inherit; line-height:inherit;
               text-align:inherit; cursor:pointer;
             `;
-            button.addEventListener("click", () => openEasterEgg(piece));
-            row.appendChild(button);
+            if (piece === "Nick Frisch") button.style.touchAction = "manipulation";
+            button.dataset.memberEasterEgg = piece;
+            container.appendChild(button);
           } else {
-            row.appendChild(document.createTextNode(piece));
+            container.appendChild(document.createTextNode(piece));
           }
         });
-
-        container.append(row, document.createElement("br"));
       }
+
+      document.querySelectorAll("#testimonials .profile h3").forEach(heading => {
+        const name = heading.textContent.trim();
+        if (Object.prototype.hasOwnProperty.call(imagePaths, name)) {
+          heading.replaceChildren();
+          appendMemberText(name, heading);
+        }
+      });
+
+      let nickClickTimes = [];
+
+      // Swiper clones slides in loop mode, so handle clicks on the cloned buttons too.
+      document.addEventListener("click", event => {
+        const button = event.target.closest("button[data-member-easter-egg]");
+        if (!button) return;
+
+        const name = button.dataset.memberEasterEgg;
+        if (name === "Nick Frisch") {
+          nickClickTimes = nickClickTimes.filter(time => event.timeStamp - time <= 2000);
+          nickClickTimes.push(event.timeStamp);
+          if (nickClickTimes.length < 10) return;
+          nickClickTimes = [];
+        }
+
+        openEasterEgg(name);
+      });
 
       const container = document.getElementById("chairholder_and_members");
       if (!container) return;
@@ -434,7 +473,11 @@
         heading.appendChild(bold);
         container.append(heading, document.createElement("br"));
 
-        rows.forEach(text => addPosition(text, container));
+        rows.forEach(text => {
+          const row = document.createElement("span");
+          appendMemberText(text, row);
+          container.append(row, document.createElement("br"));
+        });
         container.appendChild(document.createElement("br"));
       }
 
@@ -445,7 +488,7 @@
       container.append(heading, document.createElement("br"));
 
       const memberList = document.createElement("span");
-      memberList.textContent = generalMembers.join(", ");
+      appendMemberText(generalMembers.join(", "), memberList);
       container.appendChild(memberList);
     })();
   </script>
