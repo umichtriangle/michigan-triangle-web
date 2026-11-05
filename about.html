@@ -305,6 +305,7 @@
           "assets/img/easteregg/riley3.jpeg"
         ],
         "Sang Kim": ["assets/img/easteregg/sang_unc.png"],
+        "Mark Rees": ["assets/img/easteregg/willage.png"],
         "Andres Link": ["assets/img/easteregg/big_link.png"],
         "Aidan Nuttle": [
           "assets/img/easteregg/nuttle2.png",
@@ -400,7 +401,7 @@
 
       function addPosition(text, container) {
         const row = document.createElement("span");
-        const pieces = text.split(/(Sam Rosenberg|Sang Kim|Andres Link|Aidan Nuttle)/g);
+        const pieces = text.split(/(Sam Rosenberg|Sang Kim|Andres Link|Aidan Nuttle|Mark Rees)/g);
 
         pieces.forEach(piece => {
           if (Object.prototype.hasOwnProperty.call(imagePaths, piece)) {
