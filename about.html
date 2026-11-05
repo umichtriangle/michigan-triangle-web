@@ -277,7 +277,6 @@
           "Webmaster - Vivan Nyati"
         ],
         "Brotherhood": [
-          "Pledge Education - Andre Couto and Nick Frisch",
           "Historian - Abelard Sales",
           "Brotherhood Chair - Aidan Nuttle and Andres Link",
           "Health and Wellness - Cooper Curtis"
@@ -453,9 +452,9 @@
 
         const name = button.dataset.memberEasterEgg;
         if (name === "Nick Frisch") {
-          nickClickTimes = nickClickTimes.filter(time => event.timeStamp - time <= 2000);
+          nickClickTimes = nickClickTimes.filter(time => event.timeStamp - time <= 4000);
           nickClickTimes.push(event.timeStamp);
-          if (nickClickTimes.length < 10) return;
+          if (nickClickTimes.length < 28) return;
           nickClickTimes = [];
         }
 
