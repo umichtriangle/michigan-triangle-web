@@ -1,60 +1,74 @@
 (() => {
   const positions = {
-    "Executive Operations": ["Alumni Relations - Abelard Sales"],
+    "Executive Operations": [
+      "Alumni Relations - Mark Mantay"
+    ],
     "Financial Operations": [
-      "Accountant - Sam Rosenberg",
-      "Grant Writing - Aiden Becker",
-      "Fundraising - Theodore Mayoette"
+      "Accountant - Sam Dong",
+      "Grant Writing - Liam Hoover",
+      "Fundraising - Gavin Hodapp"
     ],
     "External Affairs": [
-      "Greek Relations - Mark Rees",
-      "Social Chair - Connor Madriago",
-      "Risk Manager - Thomas Ignaczak"
+      "Greek Relations - Jackson Gardner",
+      "Social Chair - Cooper Curtis",
+      "Risk Managers - Brent Armstrong and Andres Link"
     ],
     "Membership Development": [
-      "Brotherhood Advisors - Nick Frisch",
+      "Brotherhood Advisor - Tommy Hayman",
       "Academic Chair - Richard Carlos",
-      "Professional Development - Theodore Mayoette",
-      "Service and Philanthropy - Cooper Curtis",
-      "Signature Events - Brent Armstrong"
+      "Professional Development - Brent Armstrong",
+      "Service and Philanthropy - Zach Yellen",
+      "Signature Events - Joey Brar"
     ],
     "Internal Operations": [
-      "House Manager - Brent Armstrong",
-      "Tech Consultant - Vivan Nyati",
-      "House Improvements - Aidan Nuttle"
+      "House Manager - Eric Lingg",
+      "Tech Consultant - Joey Brar",
+      "House Improvements - Will Eubank"
     ],
     "Public Relations": [
       "Marketing - Kevin Cetina",
-      "Recruitment - Mark Rees, Connor Madriago, Aidan Nuttle, and Theodore Mayoette",
-      "Apparel - Eric Lingg",
+      "Recruitment - Eric Lingg and Jackson Gardner",
+      "Apparel - Don Pham",
       "Webmaster - Vivan Nyati"
     ],
     "Brotherhood": [
-      "Historian - Abelard Sales",
-      "Brotherhood Chair - Aidan Nuttle and Andres Link",
-      "Health and Wellness - Cooper Curtis"
+      "Historian - Gavin Hodapp",
+      "Brotherhood Chair - Tommy Hayman and Liam Hoover",
+      "Health and Wellness - Gavin Haroche"
     ],
     "Judicial Board": [
-      "Senior Justices - Andre Couto, Sang Kim, and Eli Grimsley",
-      "Junior Justices - Richard Carlos and Sam Martin"
+      "Senior Justices - Miles Kohn, Jack, and Liam Hoover",
+      "Junior Justices - Rishi Lokesh and Richard Carlos"
+    ],
+    "Triangle Sweetheart": [
+      "Brook Hester"
     ]
   };
 
-  const generalMembers = [
-    "Arya Kakarlapudi", "Elijah Pineda-Rodriguez", "Emory Townley",
-    "Arnav Sadasivan", "Bob Wei", "Ishan Sinha", "Kevin Yuan",
-    "Lucas Desousa", "Will Eubank", "Adam Abulaban", "Bao Duong",
-    "Brandon Truong", "Calvin Cater", "Elan Ronen", "Ethan King",
-    "Jack Galasso", "Philippe Bertrand", "Saksham Singh", "Will Scott",
-    "Ayush Lingam", "Connor Shifflett", "Gabriel Guitar",
-    "Gavin Haroche", "Griffin Moore"
+  const activeMembers = [
+    "Aidan Nuttle", "Vivan Nyati", "Eric Lingg", "Abelard Sales",
+    "Adam Abulaban", "Adam Schroeder", "Aiden Becker", "Alex Simpson",
+    "Andre Couto", "Andres Link", "Arnav Sadasivan", "Arya Kakarlapudi",
+    "Ayush Lingam", "Bao Duong", "Brandon Truong", "Brent Armstrong",
+    "Charlie Wang", "Connor Madriago", "Connor Shifflett", "Cooper Curtis",
+    "Cooper Riddle", "Don Pham", "Elan Ronen", "Eli Grimsley",
+    "Elijah Pineda-Rodriguez", "Elijah Uribe", "Emory Townley", "Ethan King",
+    "Gabe Guitar", "Gavin Haroche", "Gavin Hodapp", "Griffin Moore",
+    "Harish Sangeetham", "Ishan Sinha", "Jack Davies", "Jack Galasso",
+    "Jackson Gardner", "Joey Brar", "Kevin Cetina", "Liam Hoover",
+    "Liam Raether", "Rishi Lokesh", "Lucas", "Mark Mantay",
+    "Mark Rees", "Miles Kohn", "Nate Dykstra", "Nick Frisch",
+    "Philippe Bertrand", "Richard Carlos", "Saksham Singh", "Sam Rosenberg",
+    "Sam Dong", "Sam Martin", "Sang Kim", "Theodore Mayotte",
+    "Thomas Ignaczak", "Tommy Hayman", "Will Eubank", "Will Scott",
+    "Zach Yellen"
   ];
 
   const memberNames = [
     "Sam Rosenberg",
     "Sang Kim",
     "Mark Rees",
-    "Theodore Mayoette",
+    "Theodore Mayotte",
     "Connor Madriago",
     "Ayush Lingam",
     "Kevin Cetina",
@@ -98,7 +112,7 @@
         return;
       }
 
-      const response = await fetch("assets/js/member-media.json");
+      const response = await fetch("assets/js/member-media.json?v=w27-roster");
       if (!response.ok) throw new Error("Could not load images");
       const paths = JSON.parse(atob(await response.json()));
       if (!memberNames.every(name => Array.isArray(paths[name]) && paths[name].length > 0
@@ -262,11 +276,11 @@
 
   const heading = document.createElement("u");
   const bold = document.createElement("b");
-  bold.textContent = "General Fraternity Members";
+  bold.textContent = activeMembers.length + " Active Members";
   heading.appendChild(bold);
   container.append(heading, document.createElement("br"));
 
   const memberList = document.createElement("span");
-  appendMemberText(generalMembers.join(", "), memberList);
+  appendMemberText(activeMembers.join(", "), memberList);
   container.appendChild(memberList);
 })();
