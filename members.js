@@ -117,7 +117,6 @@
 
   function openEasterEgg(name) {
     if (!imagePaths) {
-      unlockStatus.textContent = "Enter the password below to unlock Easter eggs.";
       passwordInput.focus();
       return;
     }
