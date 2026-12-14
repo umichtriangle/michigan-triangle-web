@@ -1,448 +1,273 @@
+(() => {
+  const positions = {
+    "Executive Operations": ["Alumni Relations - Abelard Sales"],
+    "Financial Operations": [
+      "Accountant - Sam Rosenberg",
+      "Grant Writing - Aiden Becker",
+      "Fundraising - Theodore Mayoette"
+    ],
+    "External Affairs": [
+      "Greek Relations - Mark Rees",
+      "Social Chair - Connor Madriago",
+      "Risk Manager - Thomas Ignaczak"
+    ],
+    "Membership Development": [
+      "Brotherhood Advisors - Nick Frisch",
+      "Academic Chair - Richard Carlos",
+      "Professional Development - Theodore Mayoette",
+      "Service and Philanthropy - Cooper Curtis",
+      "Signature Events - Brent Armstrong"
+    ],
+    "Internal Operations": [
+      "House Manager - Brent Armstrong",
+      "Tech Consultant - Vivan Nyati",
+      "House Improvements - Aidan Nuttle"
+    ],
+    "Public Relations": [
+      "Marketing - Kevin Cetina",
+      "Recruitment - Mark Rees, Connor Madriago, Aidan Nuttle, and Theodore Mayoette",
+      "Apparel - Eric Lingg",
+      "Webmaster - Vivan Nyati"
+    ],
+    "Brotherhood": [
+      "Historian - Abelard Sales",
+      "Brotherhood Chair - Aidan Nuttle and Andres Link",
+      "Health and Wellness - Cooper Curtis"
+    ],
+    "Judicial Board": [
+      "Senior Justices - Andre Couto, Sang Kim, and Eli Grimsley",
+      "Junior Justices - Richard Carlos and Sam Martin"
+    ]
+  };
 
-const positions = {
-  "Executive Operations": [
-    "Alumni Relations - Abelard Sales"
-  ],
+  const generalMembers = [
+    "Arya Kakarlapudi", "Elijah Pineda-Rodriguez", "Emory Townley",
+    "Arnav Sadasivan", "Bob Wei", "Ishan Sinha", "Kevin Yuan",
+    "Lucas Desousa", "Will Eubank", "Adam Abulaban", "Bao Duong",
+    "Brandon Truong", "Calvin Cater", "Elan Ronen", "Ethan King",
+    "Jack Galasso", "Philippe Bertrand", "Saksham Singh", "Will Scott",
+    "Ayush Lingam", "Connor Shifflett", "Gabriel Guitar",
+    "Gavin Haroche", "Griffin Moore"
+  ];
 
-  "Financial Operations": [
-    "Accountant - Sam Rosenberg",
-    "Grant Writing - Aiden Becker",
-    "Fundraising - Theodore Mayoette"
-  ],
-
-  "External Affairs": [
-    "Greek Relations - Mark Rees",
-    "Social Chair - Connor Madriago",
-    "Risk Manager - Thomas Ignaczak"
-  ],
-
-  "Membership Development": [
-    "Brotherhood Advisors - Nick Frisch",
-    "Academic Chair - Richard Carlos",
-    "Professional Development - Theodore Mayoette",
-    "Service and Philanthropy - Cooper Curtis",
-    "Signature Events - Brent Armstrong"
-  ],
-
-  "Internal Operations": [
-    "House Manager - Brent Armstrong",
-    "Tech Consultant - Vivan Nyati",
-    "House Improvements - Aidan Nuttle"
-  ],
-
-  "Public Relations": [
-    "Marketing - Kevin Cetina",
-    "Recruitment - Mark Rees, Connor Madriago, Aidan Nuttle, and Theodore Mayoette",
-    "Apparel - Eric Lingg",
-    "Webmaster - Vivan Nyati"
-  ],
-
-  "Brotherhood": [
-    "Pledge Education - Andre Couto and Nick Frisch",
-    "Historian - Abelard Sales",
-    "Brotherhood Chair - Aidan Nuttle and Andres Link",
-    "Health and Wellness - Cooper Curtis"
-  ],
-
-  "Judicial Board": [
-    "Senior Justices - Andre Couto, Sang Kim, and Eli Grimsley",
-    "Junior Justices - Richard Carlos and Sam Martin"
-  ]
-};
-
-const members = {
-  "General Fraternity Members": [
-    "Arya Kakarlapudi",
-    "Elijah Pineda-Rodriguez",
-    "Emory Townley",
-    "Arnav Sadasivan",
-    "Bob Wei",
-    "Ishan Sinha",
-    "Kevin Yuan",
-    "Lucas Desousa",
-    "Will Eubank",
-    "Adam Abulaban",
-    "Bao Duong",
-    "Brandon Truong",
-    "Calvin Cater",
-    "Elan Ronen",
-    "Ethan King",
-    "Jack Galasso",
-    "Philippe Bertrand",
-    "Saksham Singh",
-    "Will Scott",
+  const memberNames = [
+    "Sam Rosenberg",
+    "Sang Kim",
+    "Mark Rees",
+    "Theodore Mayoette",
+    "Connor Madriago",
     "Ayush Lingam",
-    "Connor Shifflett",
-    "Gabriel Guitar",
+    "Kevin Cetina",
+    "Abelard Sales",
+    "Gavin Hodapp",
+    "Cooper Curtis",
+    "Jack Galasso",
+    "Nick Frisch",
+    "Richard Carlos",
+    "Brent Armstrong",
     "Gavin Haroche",
-    "Griffin Moore"
-  ]
-};
+    "Andres Link",
+    "Aidan Nuttle",
+    "Miles Kohn"
+  ];
+  const allowedHashes = new Set([
+    "1c9cc7ecf9a63e61de2c3b62a47c3589af0e9ae16f11b6bec46431b65eb27df4",
+    "a628295d6137a6eafea7d2cf5d04e0221c30c16ec44ac13127795c4a1a6c0f63",
+    "5b474b9adb0c44b8bb7b852c6deab4c16aa6fd2fa66692a6ef0ce9a1cca77655",
+    "5e0b9a1c7514188c9ed0c75a69da5ee0af03b26a1ec83f5db30a8232d47a9e42"
+  ]);
+  let imagePaths;
+  const unlockForm = document.getElementById("member-unlock");
+  const passwordInput = document.getElementById("member-password");
+  const unlockButton = unlockForm.querySelector("button");
+  const unlockStatus = document.getElementById("member-unlock-status");
 
-// ===================================
-// EASTER EGG IMAGE PATHS
-// ===================================
+  unlockForm.addEventListener("submit", async event => {
+    event.preventDefault();
+    if (unlockButton.disabled || imagePaths) return;
+    unlockButton.disabled = true;
+    unlockStatus.textContent = "Checking password…";
+    try {
+      const input = new TextEncoder().encode(passwordInput.value.toLowerCase());
+      passwordInput.value = "";
+      const digest = await crypto.subtle.digest("SHA-256", input);
+      const hash = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
+      if (!allowedHashes.has(hash)) {
+        unlockStatus.textContent = "Incorrect password. Try again.";
+        passwordInput.focus();
+        return;
+      }
 
-const eggImages = {
-  sam: [
-    "assets/img/easteregg/riley1.jpeg",
-    "assets/img/easteregg/riley2.jpeg",
-    "assets/img/easteregg/riley3.jpeg"
-  ],
-
-  sang: "assets/img/easteregg/sang_unc.png",
-
-  andres: "assets/img/easteregg/big_link.png",
-
-  aidan: [
-    "assets/img/easteregg/nuttle2.png",
-    "assets/img/easteregg/nuttle.png"
-  ]
-};
-
-// Preload images for faster display
-[
-  ...eggImages.sam,
-  eggImages.sang,
-  eggImages.andres,
-  ...eggImages.aidan
-].forEach(src => {
-  const image = new Image();
-  image.src = src;
-});
-
-// ===================================
-// IMAGE POPUP SYSTEM
-// ===================================
-
-function showImageEgg(
-  imageSources,
-  {
-    cycleOnImageClick = false,
-    cycleAutomatically = false
-  } = {}
-) {
-
-  // Prevent multiple popups
-  if (document.getElementById("member-easteregg-overlay")) {
-    return;
-  }
-
-  const sources = Array.isArray(imageSources)
-    ? imageSources
-    : [imageSources];
-
-  let current = 0;
-  let intervalId = null;
-  let timeoutId = null;
-
-  // Fullscreen overlay
-  const overlay = document.createElement("div");
-
-  overlay.id = "member-easteregg-overlay";
-
-  overlay.setAttribute("role", "dialog");
-  overlay.setAttribute(
-    "aria-label",
-    "Member easter egg image"
-  );
-
-  overlay.style.cssText = `
-    position: fixed;
-    inset: 0;
-    z-index: 2147483647;
-    background: rgba(0, 0, 0, 0.96);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
-  `;
-
-  // Image
-  const picture = document.createElement("img");
-
-  picture.src = sources[0];
-  picture.alt = "Easter egg";
-
-  // Fit image without zooming or cropping
-  picture.style.cssText = `
-    display: block;
-    width: auto;
-    height: auto;
-    max-width: 90vw;
-    max-height: 85vh;
-    max-height: 85dvh;
-    object-fit: contain;
-    cursor: ${cycleOnImageClick ? "pointer" : "default"};
-    user-select: none;
-  `;
-
-  // Close button
-  const closeButton = document.createElement("button");
-
-  closeButton.type = "button";
-  closeButton.textContent = "×";
-
-  closeButton.setAttribute(
-    "aria-label",
-    "Close image"
-  );
-
-  closeButton.style.cssText = `
-    position: absolute;
-    top: 12px;
-    right: 18px;
-    color: white;
-    background: transparent;
-    border: 0;
-    font-size: 42px;
-    line-height: 1;
-    padding: 8px;
-    cursor: pointer;
-    z-index: 1;
-  `;
-
-  // Close popup function
-  function close() {
-
-    clearInterval(intervalId);
-    clearTimeout(timeoutId);
-
-    document.removeEventListener(
-      "keydown",
-      onKeyDown
-    );
-
-    overlay.remove();
-  }
-
-  function onKeyDown(event) {
-    if (event.key === "Escape") {
-      close();
+      const response = await fetch("assets/js/member-media.json");
+      if (!response.ok) throw new Error("Could not load images");
+      const paths = JSON.parse(atob(await response.json()));
+      if (!memberNames.every(name => Array.isArray(paths[name]) && paths[name].length > 0
+          && paths[name].every(path => typeof path === "string"))) {
+        throw new Error("Invalid image list");
+      }
+      imagePaths = paths;
+      passwordInput.disabled = true;
+      unlockStatus.textContent = "Unlocked. Click a member’s name to see their Easter egg.";
+    } catch (error) {
+      unlockStatus.textContent = "Unable to unlock. Please try again using HTTPS or localhost.";
+    } finally {
+      unlockButton.disabled = Boolean(imagePaths);
     }
-  }
-
-  // ===================================
-  // AIDAN IMAGE TOGGLE
-  // ===================================
-
-  if (cycleOnImageClick) {
-
-    picture.addEventListener("click", () => {
-
-      current = (current + 1) % sources.length;
-
-      picture.src = sources[current];
-
-    });
-  }
-
-  // Clicking the background closes popup
-  overlay.addEventListener("click", event => {
-
-    if (event.target === overlay) {
-      close();
-    }
-
   });
 
-  closeButton.addEventListener("click", close);
+  function openEasterEgg(name) {
+    if (!imagePaths) {
+      unlockStatus.textContent = "Enter the password below to unlock Easter eggs.";
+      passwordInput.focus();
+      return;
+    }
+    if (document.getElementById("member-easteregg-overlay")) return;
 
-  document.addEventListener(
-    "keydown",
-    onKeyDown
-  );
+    const paths = imagePaths[name];
+    let index = 0;
+    let intervalId;
+    let timeoutId;
 
-  overlay.append(picture, closeButton);
+    const overlay = document.createElement("div");
+    overlay.id = "member-easteregg-overlay";
+    overlay.setAttribute("role", "dialog");
+    overlay.setAttribute("aria-label", name + " easter egg");
+    overlay.style.cssText = `
+      position:fixed; inset:0; z-index:2147483647;
+      background:rgba(0,0,0,.96);
+      display:flex; align-items:center; justify-content:center;
+      overflow:hidden;
+    `;
 
-  document.body.appendChild(overlay);
+    const picture = document.createElement("img");
+    picture.src = paths[0];
+    picture.alt = name + " easter egg";
+    picture.style.cssText = `
+      display:block; width:auto; height:auto;
+      max-width:90vw; max-height:85vh; max-height:85dvh;
+      object-fit:contain; user-select:none;
+      cursor:${name === "Aidan Nuttle" ? "pointer" : "default"};
+    `;
 
-  // ===================================
-  // SAM ROSENBERG JUMPSCARE
-  // ===================================
+    // If a filename/path is wrong, show a useful message instead of a blank screen.
+    picture.onerror = () => {
+      picture.alt = "Image could not load: " + paths[index];
+    };
 
-  if (cycleAutomatically) {
+    function close() {
+      clearInterval(intervalId);
+      clearTimeout(timeoutId);
+      document.removeEventListener("keydown", onKeyDown);
+      overlay.remove();
+    }
 
-    // Switch every 0.5 seconds
-    intervalId = setInterval(() => {
+    function onKeyDown(event) {
+      if (event.key === "Escape") close();
+    }
 
-      current = (current + 1) % sources.length;
-
-      picture.src = sources[current];
-
-    }, 500);
-
-    // End after 3.5 seconds
-    timeoutId = setTimeout(close, 3500);
-  }
-}
-
-// ===================================
-// NAME CLICK HANDLERS
-// ===================================
-
-const easterEggNames = {
-
-  "Sam Rosenberg": () => {
-    showImageEgg(eggImages.sam, {
-      cycleAutomatically: true
+    const closeButton = document.createElement("button");
+    closeButton.type = "button";
+    closeButton.textContent = "×";
+    closeButton.setAttribute("aria-label", "Close image");
+    closeButton.style.cssText = `
+      position:absolute; top:12px; right:18px; z-index:1;
+      padding:8px; background:transparent; border:0;
+      color:white; font-size:42px; line-height:1; cursor:pointer;
+    `;
+    closeButton.addEventListener("click", close);
+    overlay.addEventListener("click", event => {
+      if (event.target === overlay) close();
     });
-  },
+    document.addEventListener("keydown", onKeyDown);
 
-  "Sang Kim": () => {
-    showImageEgg(eggImages.sang);
-  },
+    // Aidan alternates images on each image click.
+    if (name === "Aidan Nuttle") {
+      picture.addEventListener("click", () => {
+        index = (index + 1) % paths.length;
+        picture.src = paths[index];
+      });
+    }
 
-  "Andres Link": () => {
-    showImageEgg(eggImages.andres);
-  },
+    overlay.append(picture, closeButton);
+    document.body.appendChild(overlay);
 
-  "Aidan Nuttle": () => {
-    showImageEgg(eggImages.aidan, {
-      cycleOnImageClick: true
-    });
-  }
-
-};
-
-// ===================================
-// RENDER CLICKABLE NAMES
-// ===================================
-
-function renderPosition(text, container) {
-
-  const line = document.createElement("span");
-
-  // Detect all four easter egg names
-  const pieces = text.split(
-    /(Sam Rosenberg|Sang Kim|Andres Link|Aidan Nuttle)/g
-  );
-
-  for (const piece of pieces) {
-
-    if (easterEggNames[piece]) {
-
-      // Make special names clickable
-      const button = document.createElement("button");
-
-      button.type = "button";
-      button.textContent = piece;
-
-      // Make button look like ordinary text
-      button.style.cssText = `
-        background: none;
-        border: 0;
-        padding: 0;
-        margin: 0;
-        color: inherit;
-        font: inherit;
-        line-height: inherit;
-        cursor: pointer;
-      `;
-
-      button.addEventListener(
-        "click",
-        easterEggNames[piece]
-      );
-
-      line.appendChild(button);
-
-    } else {
-
-      // Normal text remains unchanged
-      line.appendChild(
-        document.createTextNode(piece)
-      );
-
+    // Sam: automatically rotate the three Riley images for 3.5 seconds.
+    if (name === "Sam Rosenberg") {
+      intervalId = setInterval(() => {
+        index = (index + 1) % paths.length;
+        picture.src = paths[index];
+      }, 500);
+      timeoutId = setTimeout(close, 3500);
     }
   }
 
-  container.append(
-    line,
-    document.createElement("br")
-  );
-}
+  const escapedNames = memberNames.map(name => name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  const easterEggNames = new RegExp("(" + escapedNames.join("|") + ")", "g");
 
-// ===================================
-// RENDER MEMBER LIST
-// ===================================
+  function appendMemberText(text, container) {
+    const pieces = text.split(easterEggNames);
 
-function renderMembers() {
-
-  const container = document.getElementById(
-    "chairholder_and_members"
-  );
-
-  if (!container) {
-    return;
+    pieces.forEach(piece => {
+      if (memberNames.includes(piece)) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = piece;
+        button.style.cssText = `
+          background:transparent; border:0; padding:0; margin:0;
+          color:inherit; font:inherit; line-height:inherit;
+          text-align:inherit; cursor:pointer;
+        `;
+        button.dataset.memberEasterEgg = piece;
+        container.appendChild(button);
+      } else {
+        container.appendChild(document.createTextNode(piece));
+      }
+    });
   }
 
-  // Clear old content
-  container.innerHTML = "";
+  document.querySelectorAll("#testimonials .profile h3").forEach(heading => {
+    const name = heading.textContent.trim();
+    if (memberNames.includes(name)) {
+      heading.replaceChildren();
+      appendMemberText(name, heading);
+    }
+  });
 
-  // Render each section
-  for (
-    const [sectionName, sectionPositions]
-    of Object.entries(positions)
-  ) {
+  // Swiper clones slides in loop mode, so handle clicks on the cloned buttons too.
+  document.addEventListener("click", event => {
+    const button = event.target.closest("button[data-member-easter-egg]");
+    if (!button) return;
 
-    // Section heading
+    const name = button.dataset.memberEasterEgg;
+    openEasterEgg(name);
+  });
+
+  const container = document.getElementById("chairholder_and_members");
+  if (!container) return;
+  container.replaceChildren();
+
+  for (const [sectionName, rows] of Object.entries(positions)) {
     const heading = document.createElement("u");
     const bold = document.createElement("b");
-
     bold.textContent = sectionName;
-
     heading.appendChild(bold);
+    container.append(heading, document.createElement("br"));
 
-    container.append(
-      heading,
-      document.createElement("br")
-    );
-
-    // Render each position
-    for (const position of sectionPositions) {
-
-      renderPosition(position, container);
-
-    }
-
-    container.appendChild(
-      document.createElement("br")
-    );
+    rows.forEach(text => {
+      const row = document.createElement("span");
+      appendMemberText(text, row);
+      container.append(row, document.createElement("br"));
+    });
+    container.appendChild(document.createElement("br"));
   }
 
-  // General members heading
   const heading = document.createElement("u");
   const bold = document.createElement("b");
-
   bold.textContent = "General Fraternity Members";
-
   heading.appendChild(bold);
+  container.append(heading, document.createElement("br"));
 
-  container.append(
-    heading,
-    document.createElement("br")
-  );
-
-  // General members list
-  const names = document.createElement("span");
-
-  names.textContent =
-    members["General Fraternity Members"].join(", ");
-
-  container.appendChild(names);
-}
-
-// Run after the page has loaded
-if (document.readyState === "loading") {
-
-  document.addEventListener(
-    "DOMContentLoaded",
-    renderMembers
-  );
-
-} else {
-
-  renderMembers();
-
-}
+  const memberList = document.createElement("span");
+  appendMemberText(generalMembers.join(", "), memberList);
+  container.appendChild(memberList);
+})();

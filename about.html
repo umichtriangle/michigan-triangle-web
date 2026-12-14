@@ -167,9 +167,7 @@
                   <img
                     src="assets/img/e-board/eboard composites/miles_kohn_normal.png"
                     class="testimonial-img"
-                    alt=""
-                    onclick="this.src=this.src.includes('miles_kohn_normal.png')?'assets/img/e-board/eboard composites/miles_kohn.png':'assets/img/e-board/eboard composites/miles_kohn_normal.png';"
-                    style="cursor:pointer;">
+                    alt="">
                   <h3>Miles Kohn</h3>
                   <h4>VP Internal Operations</h4>
                 </div>
@@ -205,6 +203,13 @@
 
             <h2><b>Chairholders & Active Members</b></h2>
             <p class="py-3" id="chairholder_and_members"></p>
+            <form id="member-unlock" class="mt-3">
+              <label for="member-password" class="form-label">Easter egg password</label>
+              <input id="member-password" type="password" class="form-control"
+                autocomplete="off" required aria-describedby="member-unlock-status">
+              <button type="submit" class="btn btn-outline-light mt-2">Unlock Easter eggs</button>
+              <p id="member-unlock-status" class="mt-2" role="status" aria-live="polite"></p>
+            </form>
 
           </div>
         </div>
@@ -243,254 +248,7 @@
   <!-- Template Main JS File -->
   <script src="assets/js/main.js"></script>
 
-  <!-- Members and easter eggs live here to avoid caching an old members.js -->
-  <script>
-    (() => {
-      const positions = {
-        "Executive Operations": ["Alumni Relations - Abelard Sales"],
-        "Financial Operations": [
-          "Accountant - Sam Rosenberg",
-          "Grant Writing - Aiden Becker",
-          "Fundraising - Theodore Mayoette"
-        ],
-        "External Affairs": [
-          "Greek Relations - Mark Rees",
-          "Social Chair - Connor Madriago",
-          "Risk Manager - Thomas Ignaczak"
-        ],
-        "Membership Development": [
-          "Brotherhood Advisors - Nick Frisch",
-          "Academic Chair - Richard Carlos",
-          "Professional Development - Theodore Mayoette",
-          "Service and Philanthropy - Cooper Curtis",
-          "Signature Events - Brent Armstrong"
-        ],
-        "Internal Operations": [
-          "House Manager - Brent Armstrong",
-          "Tech Consultant - Vivan Nyati",
-          "House Improvements - Aidan Nuttle"
-        ],
-        "Public Relations": [
-          "Marketing - Kevin Cetina",
-          "Recruitment - Mark Rees, Connor Madriago, Aidan Nuttle, and Theodore Mayoette",
-          "Apparel - Eric Lingg",
-          "Webmaster - Vivan Nyati"
-        ],
-        "Brotherhood": [
-          "Historian - Abelard Sales",
-          "Brotherhood Chair - Aidan Nuttle and Andres Link",
-          "Health and Wellness - Cooper Curtis"
-        ],
-        "Judicial Board": [
-          "Senior Justices - Andre Couto, Sang Kim, and Eli Grimsley",
-          "Junior Justices - Richard Carlos and Sam Martin"
-        ]
-      };
-
-      const generalMembers = [
-        "Arya Kakarlapudi", "Elijah Pineda-Rodriguez", "Emory Townley",
-        "Arnav Sadasivan", "Bob Wei", "Ishan Sinha", "Kevin Yuan",
-        "Lucas Desousa", "Will Eubank", "Adam Abulaban", "Bao Duong",
-        "Brandon Truong", "Calvin Cater", "Elan Ronen", "Ethan King",
-        "Jack Galasso", "Philippe Bertrand", "Saksham Singh", "Will Scott",
-        "Ayush Lingam", "Connor Shifflett", "Gabriel Guitar",
-        "Gavin Haroche", "Griffin Moore"
-      ];
-
-      const imagePaths = {
-        "Sam Rosenberg": [
-          "assets/img/easteregg/riley1.jpeg",
-          "assets/img/easteregg/riley2.jpeg",
-          "assets/img/easteregg/riley3.jpeg"
-        ],
-        "Sang Kim": ["assets/img/easteregg/sang_unc.png"],
-        "Mark Rees": ["assets/img/easteregg/willage.png"],
-        "Theodore Mayoette": ["assets/img/easteregg/thanku.jpeg"],
-        "Connor Madriago": ["assets/img/easteregg/annie_was_here.jpeg"],
-        "Ayush Lingam": ["assets/img/easteregg/ayush.jpeg"],
-        "Kevin Cetina": ["assets/img/easteregg/goku.jpeg"],
-        "Abelard Sales": ["assets/img/easteregg/thebigsales.jpeg"],
-        "Gavin Hodapp": ["assets/img/easteregg/muslimbrotherhood.jpeg"],
-        "Cooper Curtis": ["assets/img/easteregg/ilovesobering.jpeg"],
-        "Jack Galasso": ["assets/img/easteregg/happyJack.jpg"],
-        "Nick Frisch": ["assets/img/easteregg/maiden.jpeg"],
-        "Richard Carlos": ["assets/img/easteregg/green.jpeg"],
-        "Brent Armstrong": ["assets/img/easteregg/sleeping_beauty.jpeg"],
-        "Gavin Haroche": ["assets/img/easteregg/okay_spiderman.jpeg"],
-        "Andres Link": ["assets/img/easteregg/big_link.png"],
-        "Aidan Nuttle": [
-          "assets/img/easteregg/nuttle2.png",
-          "assets/img/easteregg/nuttle.png"
-        ]
-      };
-
-      Object.values(imagePaths).flat().forEach(src => {
-        const preloaded = new Image();
-        preloaded.src = src;
-      });
-
-      function openEasterEgg(name) {
-        if (document.getElementById("member-easteregg-overlay")) return;
-
-        const paths = imagePaths[name];
-        let index = 0;
-        let intervalId;
-        let timeoutId;
-
-        const overlay = document.createElement("div");
-        overlay.id = "member-easteregg-overlay";
-        overlay.setAttribute("role", "dialog");
-        overlay.setAttribute("aria-label", name + " easter egg");
-        overlay.style.cssText = `
-          position:fixed; inset:0; z-index:2147483647;
-          background:rgba(0,0,0,.96);
-          display:flex; align-items:center; justify-content:center;
-          overflow:hidden;
-        `;
-
-        const picture = document.createElement("img");
-        picture.src = paths[0];
-        picture.alt = name + " easter egg";
-        picture.style.cssText = `
-          display:block; width:auto; height:auto;
-          max-width:90vw; max-height:85vh; max-height:85dvh;
-          object-fit:contain; user-select:none;
-          cursor:${name === "Aidan Nuttle" ? "pointer" : "default"};
-        `;
-
-        // If a filename/path is wrong, show a useful message instead of a blank screen.
-        picture.onerror = () => {
-          picture.alt = "Image could not load: " + paths[index];
-        };
-
-        function close() {
-          clearInterval(intervalId);
-          clearTimeout(timeoutId);
-          document.removeEventListener("keydown", onKeyDown);
-          overlay.remove();
-        }
-
-        function onKeyDown(event) {
-          if (event.key === "Escape") close();
-        }
-
-        const closeButton = document.createElement("button");
-        closeButton.type = "button";
-        closeButton.textContent = "×";
-        closeButton.setAttribute("aria-label", "Close image");
-        closeButton.style.cssText = `
-          position:absolute; top:12px; right:18px; z-index:1;
-          padding:8px; background:transparent; border:0;
-          color:white; font-size:42px; line-height:1; cursor:pointer;
-        `;
-        closeButton.addEventListener("click", close);
-        overlay.addEventListener("click", event => {
-          if (event.target === overlay) close();
-        });
-        document.addEventListener("keydown", onKeyDown);
-
-        // Aidan: first nuttle2.png, then nuttle.png, alternating every image click.
-        if (name === "Aidan Nuttle") {
-          picture.addEventListener("click", () => {
-            index = (index + 1) % paths.length;
-            picture.src = paths[index];
-          });
-        }
-
-        overlay.append(picture, closeButton);
-        document.body.appendChild(overlay);
-
-        // Sam: automatically rotate the three Riley images for 3.5 seconds.
-        if (name === "Sam Rosenberg") {
-          intervalId = setInterval(() => {
-            index = (index + 1) % paths.length;
-            picture.src = paths[index];
-          }, 500);
-          timeoutId = setTimeout(close, 3500);
-        }
-      }
-
-      const escapedNames = Object.keys(imagePaths).map(name => name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
-      const easterEggNames = new RegExp("(" + escapedNames.join("|") + ")", "g");
-
-      function appendMemberText(text, container) {
-        const pieces = text.split(easterEggNames);
-
-        pieces.forEach(piece => {
-          if (Object.prototype.hasOwnProperty.call(imagePaths, piece)) {
-            const button = document.createElement("button");
-            button.type = "button";
-            button.textContent = piece;
-            button.style.cssText = `
-              background:transparent; border:0; padding:0; margin:0;
-              color:inherit; font:inherit; line-height:inherit;
-              text-align:inherit; cursor:pointer;
-            `;
-            if (piece === "Nick Frisch") button.style.touchAction = "manipulation";
-            button.dataset.memberEasterEgg = piece;
-            container.appendChild(button);
-          } else {
-            container.appendChild(document.createTextNode(piece));
-          }
-        });
-      }
-
-      document.querySelectorAll("#testimonials .profile h3").forEach(heading => {
-        const name = heading.textContent.trim();
-        if (Object.prototype.hasOwnProperty.call(imagePaths, name)) {
-          heading.replaceChildren();
-          appendMemberText(name, heading);
-        }
-      });
-
-      let nickClickTimes = [];
-
-      // Swiper clones slides in loop mode, so handle clicks on the cloned buttons too.
-      document.addEventListener("click", event => {
-        const button = event.target.closest("button[data-member-easter-egg]");
-        if (!button) return;
-
-        const name = button.dataset.memberEasterEgg;
-        if (name === "Nick Frisch") {
-          nickClickTimes = nickClickTimes.filter(time => event.timeStamp - time <= 4000);
-          nickClickTimes.push(event.timeStamp);
-          if (nickClickTimes.length < 28) return;
-          nickClickTimes = [];
-        }
-
-        openEasterEgg(name);
-      });
-
-      const container = document.getElementById("chairholder_and_members");
-      if (!container) return;
-      container.replaceChildren();
-
-      for (const [sectionName, rows] of Object.entries(positions)) {
-        const heading = document.createElement("u");
-        const bold = document.createElement("b");
-        bold.textContent = sectionName;
-        heading.appendChild(bold);
-        container.append(heading, document.createElement("br"));
-
-        rows.forEach(text => {
-          const row = document.createElement("span");
-          appendMemberText(text, row);
-          container.append(row, document.createElement("br"));
-        });
-        container.appendChild(document.createElement("br"));
-      }
-
-      const heading = document.createElement("u");
-      const bold = document.createElement("b");
-      bold.textContent = "General Fraternity Members";
-      heading.appendChild(bold);
-      container.append(heading, document.createElement("br"));
-
-      const memberList = document.createElement("span");
-      appendMemberText(generalMembers.join(", "), memberList);
-      container.appendChild(memberList);
-    })();
-  </script>
+  <script src="members.js?v=password-unlock-1"></script>
 
 </body>
 
