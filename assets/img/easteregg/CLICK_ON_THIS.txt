@@ -1,0 +1,4 @@
+Yes, I know you can just find the path for these images or go to the GitHub
+as there is no backend for GitHub's static websites, but I just made the password
+system ever so slightly hard to crack because it would prevent low-effort snoopers
+from doing so. Congratulations on finding this, I guess.
