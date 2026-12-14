@@ -37,7 +37,7 @@
       "Health and Wellness - Gavin Haroche"
     ],
     "Judicial Board": [
-      "Senior Justices - Miles Kohn, Jack, and Liam Hoover",
+      "Senior Justices - Miles Kohn, Jack Galasso, and Liam Hoover",
       "Junior Justices - Rishi Lokesh and Richard Carlos"
     ],
     "Triangle Sweetheart": [
